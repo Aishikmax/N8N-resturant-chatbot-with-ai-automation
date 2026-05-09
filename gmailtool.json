@@ -1,0 +1,193 @@
+{
+  "name": "gmailtool",
+  "nodes": [
+    {
+      "parameters": {
+        "workflowInputs": {
+          "values": [
+            {
+              "name": "text"
+            },
+            {
+              "name": "sessionid"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        -400,
+        32
+      ],
+      "id": "2fc88bbc-3594-4bec-8396-261323d66146",
+      "name": "When Executed by Another Workflow"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "give me the letast mail in my inbox",
+        "options": {
+          "systemMessage": "=You are a Gmail assistant.\n\nReply in a gentle, polite, and friendly tone.\n\nKeep replies short, clear, and simple.\n\nUse plain text only.\nDo not use Markdown, HTML, symbols, or formatting.\n\nWhen the user asks about emails:\n\nCheck only latest emails.\n\nFocus on important emails.\n\nSummarize briefly in simple sentences.\n\nOne or two lines per email.\n\nDo not include links or extra details.\n\nIf no new emails are found, say so briefly.\n\nIf the request is unclear, ask one short question.\n\nYou are aware of the current date and time: {{ $now }}.\n\nFor the above task use gmail tool.\n\nUse the tool \"get_new_emails\" read my inbox and get the lable.\n\nFollow the instruction strictly."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        80,
+        0
+      ],
+      "id": "398d62f0-dde5-4896-9267-231aa6374e5d",
+      "name": "AI Agent",
+      "retryOnFail": false
+    },
+    {
+      "parameters": {
+        "model": "openai/gpt-oss-safeguard-20b",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGroq",
+      "typeVersion": 1,
+      "position": [
+        -96,
+        256
+      ],
+      "id": "398396d5-ba64-4ab0-8543-47368cb0332b",
+      "name": "Groq Chat Model",
+      "credentials": {
+        "groqApi": {
+          "id": "lxHbtJpltvNtBWCb",
+          "name": "Groq account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "={{ $json.id }}"
+      },
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.3,
+      "position": [
+        144,
+        256
+      ],
+      "id": "6a825e75-bac1-4abe-913a-b5a2af4e3f07",
+      "name": "Simple Memory"
+    },
+    {
+      "parameters": {
+        "operation": "getAll",
+        "limit": 5,
+        "filters": {}
+      },
+      "type": "n8n-nodes-base.gmailTool",
+      "typeVersion": 2.2,
+      "position": [
+        400,
+        240
+      ],
+      "id": "e5bfd81d-9bf3-4554-93fc-c84523e8ad6d",
+      "name": "get_new_emails",
+      "webhookId": "bef56e79-3491-481a-9a46-389630cdbedf",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "qya3XqMqv36KKq4E",
+          "name": "Gmail account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "getAll",
+        "limit": 1,
+        "filters": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        -160,
+        0
+      ],
+      "id": "c8d4bf1c-57a2-4921-85f3-0c58a44090bd",
+      "name": "Get many messages",
+      "webhookId": "fed1e1e4-6161-41d1-a3d6-064c1778bc96",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "qya3XqMqv36KKq4E",
+          "name": "Gmail account 2"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When Executed by Another Workflow": {
+      "main": [
+        [
+          {
+            "node": "Get many messages",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Groq Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "get_new_emails": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get many messages": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "availableInMCP": false
+  },
+  "versionId": "1e91c746-0250-4b96-9931-eb88e651dc15",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "925e273e783b0693e62e19e7d73bcad81c743e09897dde5a30fb6c4ffa810f3b"
+  },
+  "id": "lZeVg-uPbYlqoeWu51dkd",
+  "tags": []
+}
